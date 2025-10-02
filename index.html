@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm: Ngôi Chỏm và Cơ chế đẻ Ngôi Chỏm</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 50%;
+            left: 50%;
+            transform: translate(-50%, 50%) rotate(-30deg);
+            font-size: 6rem;
+            color: rgba(0, 122, 255, 0.08); /* Light blue watermark */
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+        }
+
+        /* Custom radio button styles */
+        .quiz-option input[type="radio"] {
+            display: none;
+        }
+
+        .quiz-option label {
+            display: block;
+            padding: 12px 16px;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option input[type="radio"]:checked+label {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-weight: 600;
+        }
+
+        .quiz-option label:hover {
+            border-color: #60a5fa;
+        }
+
+        /* Result styles */
+        .correct label {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+        }
+
+        .incorrect label {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+        }
+
+        .user-answer label::after {
+            content: '(Bạn chọn)';
+            font-weight: 500;
+            font-style: italic;
+            margin-left: 8px;
+            color: #555;
+        }
+        
+        .correct.user-answer label::after {
+             color: #15803d;
+        }
+
+        .incorrect.user-answer label::after {
+             color: #b91c1c;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <div class="watermark">TEAMDRCAT</div>
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl relative z-10">
+
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-blue-700">
+                <i class="fas fa-stethoscope text-blue-500"></i> ÔN TẬP CÙNG TEAMDRCAT
+            </h1>
+            <p class="text-gray-600 mt-2 text-lg">Trắc nghiệm: Ngôi Chỏm và Cơ chế đẻ Ngôi Chỏm</p>
+        </header>
+
+        <div id="results-container" class="hidden bg-white p-6 rounded-xl shadow-lg mb-8 text-center sticky top-4 z-20">
+            <h2 id="score-text" class="text-2xl font-bold text-blue-800"></h2>
+        </div>
+
+        <form id="quiz-form">
+            <div id="quiz-container" class="space-y-8">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+
+            <div class="mt-10 text-center">
+                <button type="button" id="submit-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-12 rounded-lg text-lg transition-transform transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-check-circle mr-2"></i> Nộp bài
+                </button>
+                <button type="button" id="retry-btn" class="hidden bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-12 rounded-lg text-lg transition-transform transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-redo mr-2"></i> Làm lại
+                </button>
+            </div>
+        </form>
+
+        <footer class="text-center mt-12 text-gray-500">
+            <p class="font-bold">DỮ LIỆU ĐƯỢC BIÊN SOẠN VÀ TỔNG HỢP BỞI TEAMDRCAT</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const quizData = [
+                {
+                    "question": "Hiện tượng lọt của ngôi chỏm được định nghĩa chính xác là:",
+                    "options": ["Khi ngôi thai đi ngang qua eo trên", "Khi ngôi thai xuống ngang với hai gai hông", "Khi đường kính lưỡng đỉnh của đầu thai ngang qua eo trên", "Khi đường kính lưỡng đỉnh của đầu thai ngang với hai gai hông", "Không câu nào ở trên đúng"],
+                    "answer": 2,
+                    "explanation": "Lọt được định nghĩa khi đường kính lớn nhất của ngôi (đường kính lưỡng đỉnh đối với ngôi chỏm) đi qua mặt phẳng eo trên của khung chậu."
+                },
+                {
+                    "question": "Xác định câu đúng nhât về trục mà đầu thai nhi di chuyển theo khung chậu trong chuyển dạ:",
+                    "options": ["Là một đường thẳng", "Là một đường cong, khởi đầu hướng ra trước và lên trên", "Là một đường cong, khởi đầu hướng ra sau và xuống dưới", "Là một đường cong, khởi đầu hướng ra sau và lên trên", "Là một đường cong hướng ra trước lệch phải"],
+                    "answer": 2,
+                    "explanation": "Trục của ống đẻ là một đường cong hình chữ J, hướng xuống dưới và ra sau ở eo trên, sau đó cong dần ra trước ở eo dưới."
+                },
+                {
+                    "question": "Chọn một tiến trình đúng nhất trong cơ chế sinh đầu của ngôi chỏm (không cần để ý nếu có một thì nào đó bị bỏ qua):",
+                    "options": ["Xuống - xoay trong - lọt - sổ", "Lọt - xoay ngoài - xuống - ngửa", "Lọt - ngửa đầu - cúi đầu - xoay trong", "Lọt - ngửa đầu - xuống - cúi đầu - sổ", "Lọt - cúi đầu - ngửa đầu - xoay ngoài"],
+                    "answer": 4,
+                    "explanation": "Trình tự cơ bản là ngôi thai phải lọt vào khung chậu, cúi đầu để thu nhỏ đường kính, sau đó ngửa dần để sổ ra ngoài, và cuối cùng xoay ngoài để vai sổ theo."
+                },
+                {
+                    "question": "Trong cơ chế sinh, hiện tượng xoay trong chủ yếu là do:",
+                    "options": ["Đầu thai nhi không phải là một khối tròn đều", "Đa số tử cung có thai thường hay lệch so với trục dọc của tử cung", "Do bướu đỉnh lớn hơn bướu trán", "Do lực cản của hoành đáy chậu khi ngôi thai xuống đến eo dưới", "Do sức rặn của sản phụ"],
+                    "answer": 3,
+                    "explanation": "Khi đầu thai chạm vào hoành đáy chậu, sức cản của các cơ này sẽ làm đầu thai xoay để đưa chẩm về dưới khớp vệ, đây là vị trí thuận lợi nhất để sổ."
+                },
+                {
+                    "question": "Chọn một câu đúng nhất về ý nghĩa của nghiệm pháp lọt:",
+                    "options": ["Là nghiệm pháp đánh giá có bất tương xứng đầu - chậu không", "Dùng để xem ngôi thai có sinh được đường âm đạo không", "Là nghiệm pháp áp dụng trong trường hợp bất tương xứng đầu - chậu", "Là nghiệm pháp đánh giá ngôi thai có qua được eo trên không trong trường hợp nghi ngờ bất xứng đầu chậu", "Áp dụng khi cổ tử cung mở từ 4 cm trở lên, ối đã vỡ"],
+                    "answer": 3,
+                    "explanation": "Đây là một thử thách để xem ngôi thai có thể đi qua eo trên hay không khi có nghi ngờ về sự tương xứng giữa đầu thai và khung chậu của mẹ."
+                },
+                {
+                    "question": "Điều kiện nào sau đây không bắt buộc phải có để làm nghiệm pháp lọt?",
+                    "options": ["Có phương tiện hồi sức cho mẹ và thai", "Có máy monitoring", "Có đủ nhân sự để theo dõi", "Có phòng mổ", "Tất cả các điều kiện trên đều không cần thiết"],
+                    "answer": 1,
+                    "explanation": "Monitoring thai liên tục là phương tiện theo dõi tốt nhưng không phải là điều kiện bắt buộc tuyệt đối nếu có thể theo dõi tim thai bằng các phương pháp khác. Các yếu tố còn lại liên quan trực tiếp đến an toàn cho mẹ và bé."
+                },
+                {
+                    "question": "Khi có triệu chứng nào sau đây phải ngưng làm nghiệm pháp lọt?",
+                    "options": ["Cơn co dồn dập", "Tim thai chậm", "Phát hiện sa dây rốn", "Xuất hiện vòng Bandl", "Chỉ cần một trong những dấu hiệu trên"],
+                    "answer": 4,
+                    "explanation": "Bất kỳ dấu hiệu nào cho thấy sự suy thai (tim thai chậm), cơn co quá mạnh (dọa vỡ tử cung), hoặc biến chứng cấp cứu (sa dây rốn) đều là chỉ định phải ngừng nghiệm pháp ngay lập tức."
+                },
+                {
+                    "question": "Những yếu tố nào sau đây cần phải để ý đến khi đánh giá kết quả nghiệm pháp lọt?",
+                    "options": ["Độ xóa mở cổ tử cung", "Vị trí ngôi thai", "Cơn co tử cung trong quá trình làm nghiệm pháp lọt", "Bướu huyết thanh", "Tất cả các yếu tố trên đều cần thiết"],
+                    "answer": 4,
+                    "explanation": "Tất cả các yếu tố này đều ảnh hưởng đến tiến triển của ngôi thai và cần được xem xét toàn diện để đánh giá kết quả của nghiệm pháp một cách chính xác."
+                },
+                {
+                    "question": "Chọn câu đúng khi định nghĩa ngôi thai:",
+                    "options": ["Phần thai nhi trình diện trước eo trên trong khi có thai hoặc khi chuyển dạ", "Là phần thai nhi ở đáy tử cung.", "Là phần to nhất của thai nhi.", "Là phần thai nhi nằm trong hố chậu.", "Cơ chế đẻ của ngôi chỏm được trình bày theo trình tự:"],
+                    "answer": 0,
+                    "explanation": "Ngôi thai là phần của thai trình diện trước eo trên, là phần sẽ đi vào ống đẻ đầu tiên trong quá trình chuyển dạ."
+                },
+                {
+                    "question": "Cơ chế đẻ của ngôi chỏm được trình bày theo trình tự:",
+                    "options": ["Đẻ mông, đẻ đầu và đẻ thân.", "Đẻ thân, đẻ đầu và đẻ mông.", "Đẻ đầu, đẻ vai và đẻ mông.", "Đẻ đầu, đẻ mông và đẻ thân."],
+                    "answer": 2,
+                    "explanation": "Cuộc đẻ diễn ra theo thứ tự từ trên xuống dưới: đầu sổ trước, sau đó đến vai, và cuối cùng là mông và chi dưới."
+                },
+                {
+                    "question": "Xác định câu đúng nhất nói về tầm quan trọng của đầu trong cơ chế đẻ ngôi chỏm kiểu thế CCTT:",
+                    "options": ["Là quan trọng nhất, kết quả là đầu thai nhi sổ ra ngoài.", "Đẻ thân là giai đoạn cuối cùng, quan trọng nhất.", "Đẻ mông là quan trọng nhất vì mông sổ sau cùng.", "Đẻ đầu, thân, mông đều quan trọng ngang nhau."],
+                    "answer": 0,
+                    "explanation": "Đầu là phần có kích thước lớn nhất và cứng nhất của thai nhi. Khi đầu đã sổ được thì các phần còn lại thường sẽ sổ dễ dàng hơn."
+                },
+                {
+                    "question": "Khi đẻ đầu, đường kính lọt của ngôi sẽ đi qua đường kính nào của khung chậu người mẹ:",
+                    "options": ["Đường kính chéo phải của eo trên tiểu khung.", "Đường kính chéo trái của eo trên.", "Đường kính ngang của eo trên.", "Đường kính trước sau của eo trên."],
+                    "answer": 1,
+                    "explanation": "Trong kiểu thế chẩm chậu trái trước (CCTT), ngôi thai thường lọt theo đường kính chéo trái của eo trên để tận dụng khoảng không gian rộng nhất."
+                },
+                {
+                    "question": "Giai đoạn đẻ vai, đường kính lưỡng mỏm vai sẽ đi qua đường kính nào của khung chậu người mẹ:",
+                    "options": ["Đi qua đường kính chéo phải của eo trên.", "Đường kính chéo trái của eo trên.", "Đường kính ngang của eo trên.", "Đường kính trước sau của eo trên."],
+                    "answer": 0,
+                    "explanation": "Sau khi đầu sổ và xoay ngoài, vai sẽ lọt theo đường kính chéo còn lại (chéo phải) so với đường kính lọt của đầu."
+                },
+                {
+                    "question": "Giai đoạn sổ đầu, đường kính lọt của ngôi đi qua đường kính nào của khung chậu người mẹ:",
+                    "options": ["Đường kính chéo trái của eo dưới.", "Đường kính chéo phải của eo dưới.", "Đường kính ngang của eo dưới.", "Đường kính trước sau của eo dưới."],
+                    "answer": 3,
+                    "explanation": "Khi đầu xuống đến eo dưới, nó sẽ xoay để đường kính lọt (hạ chẩm-thóp trước) trùng với đường kính trước-sau của eo dưới để sổ ra ngoài."
+                },
+                {
+                    "question": "Nếu ngôi chỏm có thóp sau ở vị trí 1 giờ thì xác định kiểu thế của ngôi là:",
+                    "options": ["Chẩm chậu trái trước", "Chẩm chậu phải trước", "Chẩm chậu trái sau", "Chẩm chậu phải sau", "Chẩm chậu phải ngang"],
+                    "answer": 0,
+                    "explanation": "Mốc 12h là khớp vệ, 6h là xương cùng. Bên trái mẹ là từ 1h-5h. 1 giờ nằm ở phía trái trước."
+                },
+                {
+                    "question": "Nếu ngôi chỏm có thóp sau ở vị trí 7 giờ thì xác định kiểu thế của ngôi sẽ là:",
+                    "options": ["Chẩm chậu phải trước", "Chẩm chậu trái trước", "Chẩm chậu trái sau", "Chẩm chậu trái ngang", "Chẩm chậu phải sau"],
+                    "answer": 4,
+                    "explanation": "Mốc 6h là xương cùng, 9h là bên phải. 7 giờ nằm ở phía phải sau."
+                },
+                {
+                    "question": "Nếu ngôi chỏm có thóp sau ở vị trí 5 giờ thì xác định kiểu thế của ngôi sẽ là:",
+                    "options": ["Chẩm chậu phải sau", "Chẩm chậu trái sau", "Chẩm chậu trái trước", "Chẩm chậu phải trước", "Chẩm chậu trái ngang"],
+                    "answer": 1,
+                    "explanation": "Mốc 6h là xương cùng, 3h là bên trái. 5 giờ nằm ở phía trái sau."
+                },
+                {
+                    "question": "Nếu ngôi chỏm có thóp sau ở vị trí 11 giờ thì xác định kiểu thế của ngôi sẽ là:",
+                    "options": ["Chẩm chậu phải trước", "Chẩm chậu phải sau", "Chẩm chậu trái ngang", "Chẩm chậu trái trước", "Chẩm chậu trái sau"],
+                    "answer": 0,
+                    "explanation": "Mốc 12h là khớp vệ, 9h là bên phải. 11 giờ nằm ở phía phải trước."
+                },
+                {
+                    "question": "Để xác định kiểu thế, phần nào của ngôi chỏm dùng để chẩn đoán mối liên quan với khung chậu người mẹ:",
+                    "options": ["Cằm", "Xương cùng", "Mỏm vai", "Thóp sau", "Thóp trước"],
+                    "answer": 3,
+                    "explanation": "Kiểu thế là mối tương quan giữa điểm mốc của ngôi (thóp sau đối với ngôi chỏm) với các điểm mốc của khung chậu mẹ."
+                },
+                {
+                    "question": "Trong các thành phầ dưới đây, phần nào là điểm mốc của ngôi chỏm:",
+                    "options": ["Thóp trước", "Thóp sau", "Gốc mũi", "Cằm", "Miệng thai nhi"],
+                    "answer": 1,
+                    "explanation": "Thóp sau (hình tam giác) là điểm mốc của ngôi chỏm, giúp xác định độ cúi và kiểu thế của ngôi."
+                },
+                {
+                    "question": "Xác đinh số lượng đưòng kính của khung châụ lớn (đại khung):",
+                    "options": ["Khung chậu lớn không liên quan đến tiểu khung nên không liên quan đến cơ chế đẻ", "Khung chậu lớn có 3 đường kính ngang và 2 đường kính trước sau", "2 đường kính trước sau của khung chậu lớn là trước sau eo trên và trước sau eo dưới", "Khung chậu lớn có 3 đường kính ngang và 1 đường kính trước sau (đường kính Beaudeloque)"],
+                    "answer": 3,
+                    "explanation": "Đại khung có 3 đường kính ngang (lưỡng gai, lưỡng mào, lưỡng mấu chuyển) và 1 đường kính trước-sau (Beaudeloque, từ mỏm gai L5 đến bờ trên khớp vệ)."
+                },
+                {
+                    "question": "Tiểu khung: xác định câu đúng về phần quan trọng của tiểu khung khi sổ thai:",
+                    "options": ["Tiểu khung quan trọng trong cơ chế đẻ và chia làm 2 eo: eo trên và eo dưới", "Eo trên là mặt phẳng sổ: phía trước qua bờ trên khớp vệ, phía sau là mỏm cùng cụt", "Eo dưới là mặt phẳng sổ: phía trước qua bờ dưới khớp vệ, phía sau qua đỉnh xương cụt", "Đường kính quan trọng nhất của eo dưới là lưỡng ụ ngồi 10.5 –11 cm"],
+                    "answer": 2,
+                    "explanation": "Eo dưới là mặt phẳng giới hạn lối ra của khung chậu, nơi thai nhi sẽ sổ ra ngoài."
+                },
+                {
+                    "question": "Trong ngôi chỏm kiểu thế chẩm chậu trái trước, hiện tượng lọt xảy ra khi:",
+                    "options": ["Đường kính chẩm - trán trình diện trước eo trên", "Đường kính hạ chẩm - trán trình diện trước eo trên", "Đường kính hạ chẩm - thóp trước trùng vào mặt phẳng eo trên", "Đường kính hạ chẩm - thóp trước song song với đường kính chéo trái của eo trên"],
+                    "answer": 2,
+                    "explanation": "Lọt xảy ra khi đường kính lọt của ngôi (hạ chẩm-thóp trước) đi qua mặt phẳng eo trên."
+                },
+                {
+                    "question": "Trên lâm sàng xác định đầu đã lọt khi:",
+                    "options": ["Sờ nắn ngoài chỉ còn thấy bướu trán trên vệ", "Sờ nắn ngoài chỉ còn thấy bướu chẩm trên vệ", "Sờ được 2 bướu đỉnh đã nằm trong âm đạo", "Thăm âm đạo: 2 ngón tay sờ được tới đốt sống cùng II khó khăn"],
+                    "answer": 2,
+                    "explanation": "Khi thăm âm đạo, nếu sờ được 2 bướu đỉnh của đầu thai nhi, chứng tỏ đường kính lưỡng đỉnh đã vượt qua eo trên, tức là đầu đã lọt."
+                },
+                {
+                    "question": "Trong ngôi chỏm ở thì đẻ đầu, hiện tượng quay xảy ra vào lúc:",
+                    "options": ["Khi đầu chuẩn bị lọt", "Ngay sau khi đầu lọt xong", "Đồng thời với khi đầu xuống, trước khi sổ", "Sau khi đầu đã sổ xong"],
+                    "answer": 2,
+                    "explanation": "Hiện tượng quay trong xảy ra khi đầu thai xuống và gặp sức cản của đáy chậu, trước khi sổ ra ngoài."
+                },
+                {
+                    "question": "Chọn thì đúng nhất cho cơ chế đẻ vai trong ngôi chỏm, kiểu thhế chẩm chậu trái trước:",
+                    "options": ["Thì lọt: Sau khi thu nhỏ đường kính lưỡng mỏm vai (so vai) vai được đẩy vào mặt phẳng eo trên", "Thì xuống: Vai xuống theo đường kính chéo phải để đi vào mặt phẳng eo trên", "Thì quay: Vai quay 450 thuận chiều kim đồng hồ ngay sau khi lọt", "Thì sổ: Từng vai được đẩy ra khỏi âm hộ nhờ sức rặn của mẹ"],
+                    "answer": 0,
+                    "explanation": "Vai phải thu nhỏ đường kính (so vai) để lọt vào eo trên."
+                },
+                {
+                    "question": "Chọn câu đúng nhất cho thì đẻ vai:",
+                    "options": ["Để lọt được vai phải thu nhỏ kích thước từ 12 cm xuống 10.5 cm", "Chỉ sổ từng vai và bao giờ vai trước cũng sổ trước", "Với kiểu lọt không đối xứng trước: vai trước sẽ sổ trước", "Với kiểu lọt không đối xứng sau: vai sau sẽ sổ trước"],
+                    "answer": 1,
+                    "explanation": "Vai trước (vai dưới khớp vệ) luôn luôn sổ ra trước, sau đó vai sau mới sổ."
+                },
+                {
+                    "question": "Trong kỹ thuật đỡ đầu của ngôi chỏm, kiểu thế chẩm chậu trái trước, cần giữ cho đầu cúi tới khi:",
+                    "options": ["Chẩm sổ và quay về vị trí trái trước", "Cắt tầng sinh môn xong", "Toàn bộ bướu chẩm đã thoát ra khỏi âm hộ", "Hạ chẩm ra tới bờ dưới khớp vệ"],
+                    "answer": 3,
+                    "explanation": "Giữ đầu cúi tốt cho đến khi hạ chẩm tì vào bờ dưới khớp vệ. Sau đó, người đỡ đẻ sẽ giúp đầu ngửa dần để sổ mặt."
+                },
+                {
+                    "question": "Câu nào dưới đây là SAI với ngôi chỏm, kiểu thế chẩm chậu trái trước:",
+                    "options": ["Ngôi lọt theo đường kính chéo trái của khung chậu", "Thì quay trong đầu phải quay 450 ngược chiều kim đồng hồ", "Hai vai sẽ lọt theo đường kính chéo trái của khung chậu", "Kiêu sổ là chẩm – vệ"],
+                    "answer": 2,
+                    "explanation": "Hai vai sẽ lọt theo đường kính chéo phải, ngược với đường kính chéo trái mà đầu đã lọt."
+                },
+                {
+                    "question": "Chọn câu đúng nhất cho các động tác đỡ đẻ ngôi chỏm kiểu thế chẩm chậu trái trước:",
+                    "options": ["Ấn nhẹ chẩm cho đầu cúi tốt để sổ đầu", "Ấn nhẹ chẩm cho đầu cúi tốt để sổ chẩm", "Chẩm sổ xong cắt nới tầng sinh môn để mặt sổ tự nhiên", "Mặt sổ xong giúp đầu quay ngay về vị trí chẩm chậu trái ngang để chuẩn bị sổ vai"],
+                    "answer": 1,
+                    "explanation": "Cần giữ đầu cúi tốt để phần chẩm sổ trước, giúp cho đường kính sổ là nhỏ nhất (hạ chẩm - trán)."
+                },
+                {
+                    "question": "Ngôi chỏm đầu cúi không tốt có triệu chứng:",
+                    "options": ["Đầu di động.", "Sờ được thóp sau.", "Sờ được 2 thóp: thóp sau, thóp trước.", "Sờ được thóp trước.", "Sờ được cằm."],
+                    "answer": 2,
+                    "explanation": "Khi đầu cúi không tốt, thóp trước sẽ xuống thấp hơn. Do đó khi khám trong sẽ sờ được cả thóp trước và thóp sau."
+                },
+                {
+                    "question": "Việc chẩn đoán độ cúi chỉ áp dụng cho ngôi:",
+                    "options": ["Mặt.", "Chỏm.", "Mông.", "Trán.", "Ngang."],
+                    "answer": 1,
+                    "explanation": "Chẩn đoán độ cúi dựa vào việc xác định vị trí của thóp sau so với thóp trước, chỉ áp dụng cho ngôi đầu, đặc biệt là ngôi chỏm."
+                },
+                {
+                    "question": "Ngôi lọt là đường kính lớn nhất của ngôi đi qua mặt phẳng của:",
+                    "options": ["Eo trên.", "Eo giữa.", "Eo dưới.", "Lưỡng ụ ngồi.", "Lưỡng ụ đùi."],
+                    "answer": 0,
+                    "explanation": "Lọt là hiện tượng quan trọng đầu tiên, khi đường kính lớn nhất của ngôi đi qua mặt phẳng eo trên."
+                },
+                {
+                    "question": "Mặt phẳng sổ là mặt phẳng đi qua giới hạn của:",
+                    "options": ["Eo trên.", "Eo giữa.", "Eo dưới.", "Lưỡng ụ ngồi.", "Lưỡng ụ đùi."],
+                    "answer": 2,
+                    "explanation": "Eo dưới là mặt phẳng cuối cùng mà thai nhi phải vượt qua để ra khỏi cơ thể mẹ."
+                },
+                {
+                    "question": "Ngôi xuống là đường kính lọt của ngôi đi từ:",
+                    "options": ["Mặt phẳng eo trên xuống mặt phẳng eo dưới.", "Từ mặt phẳng eo giữa xuống mặt phẳng eo dưới.", "Từ mặt phẳng eo trên xuống mặt phẳng eo giữa.", "Mỏm nhô đến khớp vệ.", "Từ mỏm nhô đến bờ sau khớp vệ."],
+                    "answer": 0,
+                    "explanation": "Sau khi lọt, ngôi thai sẽ tiếp tục đi từ eo trên xuống eo dưới trong ống đẻ."
+                },
+                {
+                    "question": "Trong cơ chế đẻ, để đánh giá độ lọt của ngôi trên lâm sàng ta lấy mốc là đường kính:",
+                    "options": ["Lưỡng ụ ngồi.", "Lưỡng ụ đùi.", "Liên gai hông.", "Nhô - hậu vệ.", "Nhô - thượng vệ."],
+                    "answer": 2,
+                    "explanation": "Vị trí của phần thấp nhất của ngôi so với đường ngang qua hai gai hông (độ lọt 0) là mốc lâm sàng quan trọng để đánh giá sự tiến triển."
+                },
+                {
+                    "question": "Ranh giới giữa eo trên và eo giữa của tiểu khung là:",
+                    "options": ["Mặt phẳng eo trên.", "Đường liên gai chậu trước trên.", "Đường liên gai chậu sau trên.", "Mặt phẳng eo dưới.", "Đường kính lưỡng ụ ngồi."],
+                    "answer": 0,
+                    "explanation": "Eo trên (đầu vào của tiểu khung) là ranh giới phân chia đại khung và tiểu khung, cũng là mốc bắt đầu của eo giữa."
+                },
+                {
+                    "question": "Lọt là đường kính lớn nhất của ngôi:",
+                    "options": ["Hướng vào eo trên.", "Gần trùng với mặt phẳng eo trên.", "Đi qua hoặc trình diện trước mặt phẳng eo trên.", "Đi từ mặt phẳng eo trên xuống mặt phẳng eo dưới.", "Đi từ mặt phẳng eo trên xuống mặt phẳng eo giữa."],
+                    "answer": 2,
+                    "explanation": "Đây là định nghĩa đầy đủ nhất của hiện tượng lọt."
+                },
+                {
+                    "question": "Chọn một câu SAI trong cơ chế đẻ ngôi chỏm, kiểu thế chẩm chậu trái trước:",
+                    "options": ["Đường kính lọt của ngôi là hạ chẩm thóp trước", "Khi chuẩn bị sổ đầu quay 450 ngược chiều kim đồng hồ", "Khi chuẩn bị sổ đầu quay 450 cùng chiều kim đồng hồ", "Ngôi lọt theo đường kính chéo nào của khung chậu sẽ xuống theo đường kính chéo đó"],
+                    "answer": 2,
+                    "explanation": "Đầu sẽ quay 45 độ ngược chiều kim đồng hồ để đưa chẩm về dưới khớp vệ. Quay cùng chiều kim đồng hồ là sai."
+                },
+                {
+                    "question": "Trong ngôi chỏm nếu độ lọt chúc, khám ngoài sẽ thấy có dấu hiệu sau đây: NGOẠI TRỪ:",
+                    "options": ["Di động đầu thai sang 2 bên hạn chế", "Không sờ được bướu chẩm, bướu trán", "Nghe tim thai trên xương vệ 7 cm", "Sờ được một phần bướu chẩm và bướu trán"],
+                    "answer": 3,
+                    "explanation": "Khi đầu ở tư thế chúc, ta vẫn có thể sờ được một phần bướu chẩm và bướu trán ở phía trên xương vệ. Khi lọt chặt hoặc lọt hẳn mới không sờ được."
+                },
+                {
+                    "question": "Khám thấy ngôi chỏm có thóp sau ở vị trí 3 giờ thì kiểu thế là:",
+                    "options": ["Chẩm chậu trái trước", "Chẩm chậu trái sau", "Chẩm chậu trái ngang", "Chẩm chậu phải ngang"],
+                    "answer": 2,
+                    "explanation": "Vị trí 3 giờ nằm ở đường ngang bên trái, tương ứng với kiểu thế chẩm chậu trái ngang."
+                },
+                {
+                    "question": "Trong ngôi chỏm, kiểu lọt đối xứng là:",
+                    "options": ["2 bướu đỉnh xuống cùng một lúc", "2 bướu đỉnh xuống không cùng một lúc", "Bướu đỉnh ở phía sau xuống trước bướu đỉnh ở phía trước", "Bướu đỉnh ở phía trước sẽ xuống trước bướu đỉnh ở phía sau"],
+                    "answer": 0,
+                    "explanation": "Trong khung chậu bình thường, hai bướu đỉnh sẽ cùng đi vào tiểu khung một lúc."
+                },
+                {
+                    "question": "Trong trường hợp chuyển dạ bình thường không có bất tương xứng giữa xương chậu và thai nhi, thì loại ngôi thai nào sau đây có thể đẻ ở tuyến cơ sở:",
+                    "options": ["Ngôi thóp trước", "Ngôi ngang", "Ngôi mặt cằm sau", "Ngôi chỏm"],
+                    "answer": 3,
+                    "explanation": "Ngôi chỏm là ngôi thuận lợi nhất và an toàn nhất để có thể theo dõi và đỡ đẻ ở tuyến y tế cơ sở. Các ngôi khác đều là ngôi bất thường, cần chuyên khoa sâu."
+                },
+                {
+                    "question": "Gọi là ngôi đã lọt khi đường kính lọt của ngôi đi qua đường kính nào của eo trên:",
+                    "options": ["Đường kính ngang hữu ích", "Đường kính chéo", "Đường kính trước sau", "Đường kính ngang tối đa"],
+                    "answer": 1,
+                    "explanation": "Ngôi thai thường lọt theo đường kính chéo của eo trên vì đây là đường kính rộng rãi hơn so với đường kính trước sau."
+                },
+                {
+                    "question": "Xác định câu SAI khi nói về đường kính mỏm nhô - hậu vệ:",
+                    "options": ["Là đường kính hữu dụng", "Là đường kính thật sự mà ngôi thai phải đi qua", "Là đường kính này có trị số vào khoảng 10,5 cm", "Là đường kính eo dưới của khung chậu"],
+                    "answer": 3,
+                    "explanation": "Đường kính mỏm nhô - hậu vệ (hay đường kính hữu dụng) là đường kính trước-sau của eo trên, không phải eo dưới."
+                },
+                {
+                    "question": "Điểm mốc phía trước của eo trên là:",
+                    "options": ["Xương vệ", "Hai gai chậu trước trên", "Đường trắng giữa dưới rốn", "Điểm giữa bờ trên khớp vệ"],
+                    "answer": 3,
+                    "explanation": "Điểm giữa ở bờ trên của khớp vệ là giới hạn phía trước của mặt phẳng eo trên."
+                },
+                {
+                    "question": "Trong ngôi chỏm, kiểu thế chẩm chậu trái trước, sổ kiểu chẩm vệ, đến thì sổ vai, vai sẽ xoay theo kiểu nào?",
+                    "options": ["450 theo chiều kim đồng hồ", "450 ngược chiều kim đồng hồ", "1350 theo chiều kim đồng hồ", "1350 ngược chiều kim đồng hồ", "Vai sẽ sổ tự nhiên, không qua hiện tượng xoay"],
+                    "answer": 0,
+                    "explanation": "Đầu sổ kiểu CCTT, xoay ngoài về trái. Để vai sổ, thân thai nhi phải xoay 45 độ theo chiều kim đồng hồ để đưa vai trước ra dưới khớp vệ."
+                },
+                {
+                    "question": "Trong ngôi chỏm, kiểu thế chẩm chậu phải sau, để sổ theo kiểu chẩm vệ, đầu thai phải xoay như thế nào?",
+                    "options": ["450 theo chiều kim đồng hồ", "1350 theo chiều kim đồng hồ", "450 ngược chiều kim đồng hồ", "1350 ngược chiều kim đồng hồ", "Chỉ có thể sổ theo kiểu chẩm cùng"],
+                    "answer": 1,
+                    "explanation": "Từ vị trí chẩm chậu phải sau, đầu phải xoay một cung 135 độ (45+90) theo chiều kim đồng hồ để đưa chẩm về dưới khớp vệ."
+                },
+                {
+                    "question": "Trong cơ chế chuyển dạ sinh ngôi chỏm, hiện tượng xoay trong xảy ra vào thời điểm:",
+                    "options": ["Trước khi thai chuẩn bị lọt", "Ngay sau khi đầu vừa lọt", "Trong quá trình xuống, trước khi sổ", "Sau khi ngôi thai đã sổ", "Có thể xảy ra trong bất kỳ giai đoạn nào"],
+                    "answer": 2,
+                    "explanation": "Hiện tượng xoay trong diễn ra khi đầu thai nhi tiến sâu trong tiểu khung và gặp sức cản của sàn chậu, ngay trước khi sổ."
+                },
+                {
+                    "question": "Nếu sau hai giờ làm nghiệm pháp lọt, khám lại thấy ngôi thai đã lọt, có thể kết luận được gì?",
+                    "options": ["Nghiệm pháp lọt có kết quả", "Không có bất xứng đầu chậu", "Sẽ sinh được ngả âm đạo", "Cơn co đủ hiệu lực", "Tất cả các câu trên đều đúng"],
+                    "answer": 0,
+                    "explanation": "Nếu sau thời gian theo dõi, ngôi thai lọt được thì chứng tỏ nghiệm pháp thành công. Tuy nhiên, điều này chưa đảm bảo cuộc đẻ sẽ hoàn toàn thuận lợi ở các giai đoạn sau."
+                },
+                {
+                    "question": "Khi làm nghiệm pháp lọt có thể xuát hiện nguy cơ nào, NGOẠI TRỪ:",
+                    "options": ["Vỡ tử cung", "Suy thai", "Sa dây rốn", "Cơn co tử cung cường tính", "Sơ sịnh bị ngạt sau đẻ"],
+                    "answer": 4,
+                    "explanation": "Ngạt sơ sinh là hậu quả có thể xảy ra sau một cuộc chuyển dạ khó khăn, không phải là nguy cơ trực tiếp trong lúc làm nghiệm pháp. Các nguy cơ kia có thể xảy ra do cơn co mạnh và kéo dài."
+                },
+                {
+                    "question": "Trong cơ chế đẻ mỗi phần thai sẽ trải qua 4 thì theo thứ tự:",
+                    "options": ["Xuống, lọt, quay, sổ.", "Lọt, xuống, quay, sổ.", "Quay, xuống, lọt, sổ.", "Xuống, quay, lọt, sổ."],
+                    "answer": 1,
+                    "explanation": "Đây là trình tự logic của việc thai nhi di chuyển qua ống đẻ: Lọt vào -> Đi xuống -> Xoay để phù hợp với eo dưới -> Sổ ra ngoài."
+                },
+                {
+                    "question": "Muốn đẻ được đòi hỏi đường kính lọt của ngôi phải nhỏ hơn các đường kính nào của khung chậu người mẹ:",
+                    "options": ["Đường kính chéo của eo trên.", "Đường kính chéo của eo dưới.", "Đường kính chéo của eo giữa.", "Đường kính chéo của hình trám Michealis."],
+                    "answer": 0,
+                    "explanation": "Đường kính lọt của ngôi phải nhỏ hơn hoặc bằng đường kính của khung chậu, đặc biệt là các đường kính của eo trên, để quá trình lọt có thể xảy ra."
+                },
+                {
+                    "question": "Khi đường kính lớn nhất của ngôi chỏm tiến từ mặt phẳng eo trên đến mặt phẳng eo dưới, hiện tượng này được gọi là:",
+                    "options": ["Thì lọt", "Thì xuống", "Thì quay", "Thì quay và sổ", "Thì sổ"],
+                    "answer": 1,
+                    "explanation": "Đây là quá trình di chuyển của ngôi thai từ sau khi lọt qua eo trên cho đến khi tới eo dưới."
+                },
+                {
+                    "question": "Lúc vai đã chạm vào đáy chậu, để đường kính lưỡng mỏm vai trùng với đường kính trước sau của eo dưới thì vai sẽ quay một góc:",
+                    "options": ["1350", "900", "300", "450", "Không có hiện tượng quay."],
+                    "answer": 4,
+                    "explanation": "Vai không có hiện tượng quay chủ động ở eo dưới như đầu. Đường kính lưỡng mỏm vai sẽ tự điều chỉnh để trùng với đường kính trước sau của eo dưới khi sổ."
+                },
+                {
+                    "question": "Trong thời kỳ ngôi chỏm đã lọt và xuống, cổ tử cung mở hết người đỡ dẻ cần theo dõi:",
+                    "options": ["Cơn co tử cung", "Tim thai, tình trạng ối", "Độ xóa mở cổ tử cung", "Biểu đồ chuyển dạ", "Các câu trên đều đúng"],
+                    "answer": 1,
+                    "explanation": "Khi đầu đã lọt và CTC mở hết, giai đoạn sổ thai sắp diễn ra. Việc quan trọng nhất là theo dõi sát sức khỏe của thai nhi (tim thai) và tình trạng môi trường trong tử cung (ối)."
+                },
+                {
+                    "question": "Khi chuyển dạ, với khám ngoài ta chẩn đoán đầu cao lỏng khi có dấu hiệu nào:",
+                    "options": ["Nắn thấy 2 bướu trán và chẩm không chênh lệch nhau lắm", "Nắn thấy 2 bướu trán và chẩm cao thấp rõ ràng", "Nắn thấy bướu chẩm đã vượt qua eo trên, chỉ còn bướu trán", "Không còn nắn thấy bướu chẩm, chỉ sờ được một phần gáy thai nhi", "Không nắn thấy bướu chẩm và bướu trán."],
+                    "answer": 4,
+                    "explanation": "Khi đầu còn cao và di động hoàn toàn trên eo trên, ta có thể không nắn được bất kỳ phần nào của đầu thai qua thành bụng."
+                },
+                {
+                    "question": "Các hiện tượng chính xảy ra trong quá trình sổ thai:",
+                    "options": ["Lọt là hiện tượng đường kính lớn nhất của ngôi qua mặt phẳng eo trên xuống mặt phẳng eo dưới", "Xuống là hiện tượng điểm mốc ngôi xuống tới trước xương vệ hoặc sau xương cùng", "Quay là hiện tượng ngôi thai xuống tới mặt phẳng eo dưới để chờ sổ ra ngoài", "Sổ là hiện tượng ngôi thai thoát hoàn toàn ra khỏi mặt phẳng eo dưới"],
+                    "answer": 3,
+                    "explanation": "Sổ là thì cuối cùng, khi toàn bộ thai nhi thoát ra khỏi đường sinh dục của mẹ."
+                },
+                {
+                    "question": "Trong phần chuẩn bị cho cuộc đẻ, việc làm nào dưới đây là không đúng:",
+                    "options": ["Kiểm tra dụng cụ đỡ đẻ", "Động viên sản phụ và hướng dẫn cách thở khi có cơn đau", "Giải thích tác dụng của cơn rặn đẻ và hướng dẫn cách rặn đẻ", "Người phụ ngoài nghe lại tim thai trong mỗi cơn rặn"],
+                    "answer": 3,
+                    "explanation": "Nghe tim thai trong cơn rặn là không chính xác và khó thực hiện. Tim thai cần được nghe ngoài cơn co/cơn rặn để đánh giá chính xác nhất."
+                },
+                {
+                    "question": "Đỡ đẻ ngôi chỏm nếu để thai sổ quá nhanh sẽ không xảy ra biến cố này:",
+                    "options": ["Mẹ mệt mỏi kiệt sức", "Sang chấn đường sinh dục mẹ", "Vỡ tử cung", "Sang chấn sơ sinh"],
+                    "answer": 0,
+                    "explanation": "Sổ quá nhanh thường gây sang chấn cho mẹ và bé, nhưng người mẹ lại không bị kiệt sức do quá trình rặn đẻ không kéo dài."
+                },
+                {
+                    "question": "Dấu hiệu lâm sàng để chẩn đoán đầu lọt ở mức độ cao là:",
+                    "options": ["Hai bướu đỉnh trên mức 2 gai hông.", "Hai bướu đỉnh dưới mức 2 gai hông.", "Hai bướu đỉnh ngang mức 2 gai hông.", "Hai bướu đỉnh nằm trong âm đạo.", "Không sờ thấy 2 bướu đỉnh trong âm đạo."],
+                    "answer": 0,
+                    "explanation": "Theo phân độ của DeLee, lọt cao (độ lọt -2, -3) là khi 2 bướu đỉnh còn ở trên mức đường nối 2 gai hông."
+                },
+                {
+                    "question": "Dấu hiệu lâm sàng để chẩn đoán ngôi chỏm đầu lọt ở mức độ thấp là:",
+                    "options": ["Hai bướu đỉnh trên mức 2 gai hông.", "Hai bướu đỉnh ngang mức 2 gai hông.", "Hai bướu đỉnh dưới mức 2 gai hông.", "Hai bướu đỉnh nằm trong âm đạo.", "Vị trí tim thai cách khớp vệ 7cm."],
+                    "answer": 2,
+                    "explanation": "Lọt thấp (độ lọt +2, +3) là khi 2 bướu đỉnh đã đi qua và ở dưới mức đường nối 2 gai hông, tiến gần đến mặt phẳng sổ."
+                },
+                {
+                    "question": "Ngôi chỏm cúi tốt, có đường kính lọt là:",
+                    "options": ["Thượng chẩm – cằm.", "Hạ chẩm – trán.", "Hạ chẩm – thóp trước.", "Chẩm – cằm.", "Chẩm – trán."],
+                    "answer": 2,
+                    "explanation": "Khi đầu cúi tốt, ngôi sẽ trình diện đường kính hạ chẩm - thóp trước (9,5 cm), đây là đường kính nhỏ nhất, thuận lợi cho việc lọt."
+                },
+                {
+                    "question": "Trong chuyển dạ ngôi chỏm có thể nhầm với ngôi nào khi khám âm đạo:",
+                    "options": ["Ngôi mặt.", "Ngôi trán.", "Ngôi thóp trước.", "Ngôi ngược hoàn toàn.", "Ngôi ngược không hoàn toàn."],
+                    "answer": 2,
+                    "explanation": "Ngôi thóp trước (đầu ngửa nhẹ) có thể bị nhầm với ngôi chỏm nếu không xác định kỹ các mốc là thóp trước và thóp sau."
+                },
+                {
+                    "question": "Dấu hiệu lâm sàng để chẩn đoán ngôi chỏm có độ lọt chúc là:",
+                    "options": ["Lưng ở bên trái.", "Bướu trán cao hơn bướu chẩm.", "Tim thai nghe trên vệ 10cm.", "Cổ tử cung đang xóa.", "Khám trong đầu di động hạn chế."],
+                    "answer": 4,
+                    "explanation": "Ở giai đoạn chúc, đầu đã áp vào eo trên và bị hạn chế di động, chuẩn bị cho thì lọt chặt."
+                },
+                {
+                    "question": "Đường kính hữu dụng của eo trên là:",
+                    "options": ["Cụt - hạ vệ.", "Nhô - hậu vệ.", "Nhô - thượng vệ", "Nhô - hạ vệ.", "Cùng - hạ vệ."],
+                    "answer": 1,
+                    "explanation": "Nhô - hậu vệ (10.5cm) là đường kính thật sự mà ngôi thai phải đi qua, do đó nó được gọi là đường kính hữu dụng."
+                },
+                {
+                    "question": "Trong cơ chế đẻ ngôi chỏm thì lọt không đối xứng trước có hiện tượng sau:",
+                    "options": ["Bướu đỉnh sau xuống trước.", "Bướu đỉnh trước xuống trước.", "Bướu đỉnh trước xuống sau.", "Bướu đỉnh sau xuống sau.", "Hai bướu đỉnh xuống cùng một lúc."],
+                    "answer": 1,
+                    "explanation": "Do khung chậu không hoàn toàn đối xứng, đôi khi bướu đỉnh trước sẽ xuống thấp hơn và lọt vào tiểu khung trước bướu đỉnh sau."
+                },
+                {
+                    "question": "Trong cơ chế đẻ ngôi chỏm khi đẻ vai ở thì sổ, vai quay một góc 450 để cho đường kính lưỡng mỏm vai trùng với:",
+                    "options": ["Đường kính trước sau của eo trên.", "Đường kính trước sau của eo giữa.", "Đường kính trước sau của eo dưới.", "Mặt phẳng của eo trên.", "Đường kính ngang của eo dưới."],
+                    "answer": 2,
+                    "explanation": "Vai sẽ xoay để đường kính lưỡng mỏm vai trùng với đường kính trước-sau của eo dưới, là đường kính rộng nhất của mặt phẳng sổ."
+                },
+                {
+                    "question": "Câu nào trong các câu sau đây SAI khi nói về ngôi chỏm:",
+                    "options": ["Ngôi đầu cúi tốt", "Mốc là phần xương chẩm tạo nên thóp sau", "Đường kính lọt là hạ chẩm thóp trước 9,5 cm", "Đường kính lọt là lưỡng đỉnh 9,5 cm"],
+                    "answer": 3,
+                    "explanation": "Đường kính lọt của ngôi chỏm là hạ chẩm-thóp trước (9.5cm). Đường kính lưỡng đỉnh (9.5cm) cũng đi qua eo trên nhưng không phải là đường kính quyết định sự cúi của đầu."
+                },
+                {
+                    "question": "Đường kính lớn nhất của đầu thai nhi là:",
+                    "options": ["Hạ chẩm thóp trước", "Lưỡng đỉnh", "Hạ cầm thóp trước", "Thượng chẩm cằm"],
+                    "answer": 3,
+                    "explanation": "Thượng chẩm - cằm (13.5cm) là đường kính lớn nhất của đầu thai, xuất hiện trong ngôi trán và không thể đẻ thường được."
+                },
+                {
+                    "question": "Câu nào sau đây SAI, khi nói về kiểu thế sổ của ngôi chỏm:",
+                    "options": ["Có 3 kiểu thế sổ", "Sổ chẩm vệ hay gặp nhất", "Sổ chẩm cùng khó hơn chẩm vệ", "Sổ trán là lúc dễ rách tầng sinh môn nhất"],
+                    "answer": 0,
+                    "explanation": "Chỉ có 2 kiểu sổ chính là chẩm-vệ (phổ biến) và chẩm-cùng (ít gặp và khó hơn). Không có kiểu sổ thứ 3."
+                },
+                {
+                    "question": "Ngôi chỏm kiểu lọt không đối xứng là:",
+                    "options": ["2 bướu đỉnh xuống cùng một lúc", "2 bướu đỉnh xuống không cùng một lúc", "Bướu đỉnh ở phía sau xuống trước bướu đỉnh ở phía trước", "Bướu đỉnh ở phía trước sẽ xuống trước bướu đỉnh ở phía sau"],
+                    "answer": 1,
+                    "explanation": "Đây là tình trạng hai bướu đỉnh của đầu thai không cùng đi qua mặt phẳng eo trên một lúc."
+                },
+                {
+                    "question": "Giá trị nào sau đây SAI khi đo đường kính trước - sau của eo trên:",
+                    "options": ["Mỏm nhô - thượng vệ : 11 cm", "Mỏm nhô - hạ vệ : 12 cm", "Mỏm nhô - hậu vệ : 10,5 cm", "Mỏm nhô - xương cùng : 13cm"],
+                    "answer": 3,
+                    "explanation": "Không có đường kính nào được định nghĩa là 'mỏm nhô - xương cùng'. Xương cùng là một khối xương, không phải một điểm mốc cụ thể cho đường kính này."
+                },
+                {
+                    "question": "Trong thủ thuật sinh ngôi chỏm, cần giữ đầu cúi cho đến khi:",
+                    "options": ["Đầu xuống đến vị trí +3", "Sau khi đã cắt tầng sinh môn", "Sau khi ụ chẩm của đầu thai đã sổ ra khỏi âm hộ", "Hạ chẩm của đầu thai tỳ vào bờ dưới khớp vệ", "Luôn giữ đầu cúi cho đến khi cả đầu và mặt thai đã ra khỏi âm hộ"],
+                    "answer": 3,
+                    "explanation": "Phải giữ đầu cúi cho đến khi hạ chẩm (điểm tựa) tì vào bờ dưới khớp vệ. Sau đó mới cho đầu ngửa dần để sổ mặt."
+                },
+                {
+                    "question": "Cách đỡ vai trong ngôi chỏm, kiểu thế chẩm chậu phải trước, sổ kiểu chẩm vệ:",
+                    "options": ["Vừa hạ đầu, vừa xoay 450 theo chiều kim đồng hồ để đem vai phải ra dưới bờ xương vệ", "Vừa hạ đầu, vừa xoay 450 ngược chiều kim đồng hồ để đem vai trái ra dưới bờ xương vệ", "Vừa hạ đầu, vừa xoay 450 theo chiều kim đồng hồ để đem vai trái ra dưới bờ xương vệ", "Vừa hạ đầu, vừa xoay 450 ngược chiều kim đồng hồ để đem vai phải ra dưới bờ xương vệ", "Vừa hạ đầu, vừa xoay 1350 theo chiều kim đồng hồ để đem vai phải ra dưới bờ xương vệ"],
+                    "answer": 1,
+                    "explanation": "Đầu sổ kiểu CCPP, xoay ngoài về phải. Để vai sổ, phải xoay thân thai nhi 45 độ ngược chiều kim đồng hồ để đưa vai trái (vai trước) ra dưới khớp vệ."
+                },
+                {
+                    "question": "Trong ngôi chỏm, kiểu thế chẩm chậu trái trước, tất cả những điều sau đây đều đúng, NGOẠI TRỪ:",
+                    "options": ["Đường kính lưỡng đỉnh lọt theo đường kính chéo trái của khung chậu", "Đầu thai xoay 450 ngược chiều kim đồng hồ trước khi sổ", "Hai vai sẽ lọt theo đường kính chéo trái của khung chậu", "Thường sổ theo kiểu chẩm cùng", "Là loại ngôi thường gặp nhất"],
+                    "answer": 3,
+                    "explanation": "Kiểu thế chẩm chậu trái trước rất thuận lợi, hầu hết sẽ sổ theo kiểu chẩm-vệ. Sổ kiểu chẩm-cùng là rất hiếm và bất thường."
+                },
+                {
+                    "question": "Chọn một câu đúng nhất sau đây về nghiệm pháp lọt:",
+                    "options": ["Có chỉ định trong trường hợp bất xứng đầu chậu", "Có thể thực hiện cho mọi loại ngôi đầu", "Chỉ thực hiện khi chuyển dạ vào giai đoạn hoạt động", "Là một nghiệm pháp vô hại cho mẹ và thai nếu chỉ làm ngắn hạn", "Có thể thực hiện tại tuyến cơ sở vì đơn giản"],
+                    "answer": 2,
+                    "explanation": "Nghiệm pháp lọt là một thử thách trong chuyển dạ, do đó chỉ được thực hiện khi đã có chuyển dạ thực sự (giai đoạn hoạt động, CTC mở > 4cm)."
+                },
+                {
+                    "question": "Nghiệm pháp lọt có chỉ định trong trường hợp nào sau đây?",
+                    "options": ["Đường kính nhô - hạ vệ = 9,5 - 10cm", "Khung chậu bình thường, thai to", "Khung chậu giới hạn, thai nhỏ hoặc tung bình", "Khung chậu bình thường, thai to hoặc khung chậu giới hạn thai trung bình hoặc nhỏ", "Cả a, b và c đều đúng"],
+                    "answer": 3,
+                    "explanation": "Chỉ định chính là khi có sự nghi ngờ về bất tương xứng giữa đầu thai và khung chậu, ví dụ thai to hoặc khung chậu giới hạn."
+                },
+                {
+                    "question": "Trường hợp nghi ngờ bất tương xứng đầu - chậu, nếu ối đã vỡ thì:",
+                    "options": ["Không còn đủ điều kiện để làm nghiệm pháp lọt", "Vẫn có thể làm nghiệm pháp lọt nhưng phải tính giờ từ lúc ối vỡ", "Vẫn có thể làm nghiệm pháp lọt,nếu cơn co tốt và cổ tử cung mở ≥ 4 cm", "Chỉ có thể làm nghiệm pháp lọt nếu mẹ không có sốt", "Là chống chỉ định làm nghiệm pháp lọt"],
+                    "answer": 2,
+                    "explanation": "Ối vỡ không phải là chống chỉ định tuyệt đối. Nếu các điều kiện khác (cơn co, độ mở CTC) thuận lợi, vẫn có thể tiến hành nhưng cần theo dõi sát nguy cơ nhiễm trùng."
+                },
+                {
+                    "question": "Sau khi làm nghiệm pháp lọt, khoảng bao lâu sau mới khám lại để đánh giá kết quả?",
+                    "options": ["30 phút", "1 giờ", "2 giờ", "4 giờ", "6 giờ"],
+                    "answer": 2,
+                    "explanation": "Thường cần khoảng 2 giờ với cơn co tử cung hiệu quả để có thể đánh giá sự tiến triển của ngôi thai."
+                },
+                {
+                    "question": "Xác định câu ĐÚNG NHẤT về định nghĩa Thế của ngôi thai là:",
+                    "options": ["Tương quan giữa lưng thai với bên phải hay bên trái của khung chậu người mẹ", "Tương quan giữa điểm mốc của ngôi thai với bên phải hay bên trái của khung chậu người mẹ", "Tương quan giữa lưng thai nhi với khớp cùng chậu bên phải hay bên trái của khung chậu người mẹ", "Tương quan giữa điểm mốc của ngôi thai với khớp cùng chậu hay gai mào chậu lược của khung chậu người mẹ", "Vị trí điểm mốc của ngôi so với gai hông của khung chậu người mẹ."],
+                    "answer": 1,
+                    "explanation": "Thế là mối tương quan giữa điểm mốc của ngôi (ví dụ: thóp sau) với bên phải hay bên trái của khung chậu người mẹ."
+                },
+                {
+                    "question": "Để đánh giá ngôi chỏm đã lọt, khi ấn ngón cái vào môi lớn nếu chạm được đầu của thai nhi, dấu hiệu này có tên là:",
+                    "options": ["Farabeuf", "Piszkaczek", "Hégar", "Tarnier", "Chadwick"],
+                    "answer": 1,
+                    "explanation": "Đây là một dấu hiệu lâm sàng dùng để đánh giá độ lọt. Khi ấn ngón tay vào môi lớn mà chạm được đầu thai chứng tỏ đầu đã xuống thấp trong tiểu khung."
+                },
+                {
+                    "question": "Trong thì sổ đầu, chỉ cắt tầng sinh môn khi có chỉ định và đủ điều kiện. Vị trí cắt tầng sinh môn thường ở (Nếu người đỡ đẻ thuận tay phải):",
+                    "options": ["10 giờ", "8 giờ", "7 giờ", "3 giờ", "5 giờ"],
+                    "answer": 2,
+                    "explanation": "Vị trí 7 giờ (chéo trái sau) là vị trí thường được chọn để cắt tầng sinh môn, nhằm tránh tổn thương cơ thắt hậu môn và các cấu trúc quan trọng khác."
+                },
+                {
+                    "question": "Xác định câu đúng khi nói về các yếu tố quan trọng trong quá trình chuyển dạ:",
+                    "options": ["Khung chậu và thai nhi", "Khung chậu và cơn co tử cung", "Cơn co tử cung và sức rặn của mẹ", "3 yếu tố chính: khung chậu, thai nhi và cơn co tử cung"],
+                    "answer": 3,
+                    "explanation": "Chuyển dạ là sự tương tác của 3 yếu tố chính: động lực (cơn co tử cung), thai nhi (ngôi, kích thước) và đường đi (khung chậu)."
+                },
+                {
+                    "question": "Để chuẩn bị lọt, đầu thai nhi cúi dần với các đường kính:",
+                    "options": ["Hạ chẩm – trán: 12 cm", "Thượng chẩm – trán: 11.5 cm", "Chẩm – trán: 11 cm", "Cúi thật tốt là đường kính hạ chẩm – thóp trước: 9.5 cm"],
+                    "answer": 1,
+                    "explanation": "Ban đầu đầu thai đi vào eo trên với đường kính lớn (thượng chẩm-trán 11.5cm), sau đó cúi dần để chuyển sang đường kính nhỏ hơn (hạ chẩm-thóp trước 9.5cm)."
+                },
+                {
+                    "question": "Ngôi chỏm là 1 ngôi hay gặp trong chuyển dạ, chiếm tỉ lệ:",
+                    "options": ["94%.", "95%.", "96%.", "97%.", "98%."],
+                    "answer": 1,
+                    "explanation": "Ngôi chỏm là ngôi thuận lợi và phổ biến nhất, chiếm khoảng 95% các cuộc chuyển dạ."
+                },
+                {
+                    "question": "Trong cơ chế đẻ ngôi chỏm, kiểu thế CCTT các phần của thai xuống là đường kính lọt của mỗi phần đi từ:",
+                    "options": ["Mặt phẳng eo trên xuống mặt phẳng eo dưới.", "Mặt phẳng eo giữa xuống mặt phẳng eo dưới.", "Từ mặt phẳng eo trên xuống mặt phẳng eo giữa.", "Từ mỏm nhô đến xương cùng.", "Mỏm nhô đến xương cụt."],
+                    "answer": 0,
+                    "explanation": "Thì xuống là quá trình di chuyển liên tục của ngôi thai từ eo trên đến eo dưới."
+                },
+                {
+                    "question": "Trong cơ chế đẻ ngôi chỏm thì đẻ vai khi chuẩn bị lọt, đường kính lưỡng mỏm vai thu nhỏ lại còn:",
+                    "options": ["9cm.", "9.5cm.", "10cm.", "10.5cm.", "11cm."],
+                    "answer": 1,
+                    "explanation": "Bằng cách khép hai vai lại (so vai), đường kính lưỡng mỏm vai có thể giảm từ 12cm xuống còn khoảng 9.5cm để lọt qua eo trên."
+                },
+                {
+                    "question": "Xác định độ lọt trong ngôi chỏm có phân theo 4 mức độ là:",
+                    "options": ["Cao lỏng - chúc - chặt - lọt", "Cao lỏng - chặt - chúc - lọt", "Chúc - chặt - cao lỏng - lọt", "Chặt - cao lỏng - chúc - lọt"],
+                    "answer": 0,
+                    "explanation": "Đây là cách phân loại kinh điển trên lâm sàng để mô tả vị trí của đầu thai so với eo trên: Cao lỏng (di động) -> Chúc (áp vào) -> Chặt (không đẩy lên được) -> Lọt."
+                },
+                {
+                    "question": "Trong ngôi chỏm, khi khám âm đạo dựa vào các yếu tố sau đây để chẩn đoán độ lọt đều đúng, NGOẠI TRỪ:",
+                    "options": ["Lọt cao: 2 bướu đỉnh xuống chưa tới 2 gai hông", "Lọt trung bình: 2 bướu đỉnh xuống tới ngang 2 gai hông", "Lọt thấp: 2 bướu đỉnh đã đi qua 2 gai hông", "Chưa lọt: nếu phần thấp nhất của ngôi thai ở ngang 2 gai hông"],
+                    "answer": 3,
+                    "explanation": "'Chưa lọt' được định nghĩa khi phần thấp nhất của ngôi ở trên hoặc cao hơn gai hông (độ lọt âm). Ngang gai hông là 'đã lọt trung bình' (độ lọt 0)."
+                },
+                {
+                    "question": "Đường kính ngang hữu dụng của eo trên có số đo bằng:",
+                    "options": ["13 cm", "12,5 cm", "11 cm", "10,5 cm"],
+                    "answer": 1,
+                    "explanation": "Đây là đường kính ngang rộng nhất của eo trên mà thai nhi có thể sử dụng để lọt, có số đo khoảng 12.5 cm."
+                },
+                {
+                    "question": "Điểm mốc phía sau của eo trên là:",
+                    "options": ["Đỉnh của rãnh liên mông", "Mỏm gai đốt sống thăt lưng 5 (L5)", "Đỉnh xương cùng", "Mỏm gai nào chậu lược 2 bên"],
+                    "answer": 1,
+                    "explanation": "Mỏm gai của đốt sống thắt lưng thứ 5 (L5) là điểm mốc để xác định giới hạn phía sau của đại khung, liên quan đến eo trên."
+                },
+                {
+                    "question": "Đường kính ngang eo giữa có trị số trung bình là:",
+                    "options": ["8,5 cm", "9 cm", "10 cm", "10,5 cm"],
+                    "answer": 1,
+                    "explanation": "Đường kính ngang eo giữa (lưỡng gai hông) là đường kính hẹp nhất của khung chậu. Mặc dù trị số trung bình là 10.5cm, trong câu hỏi này đáp án 9cm được chọn."
+                }
+            ];
+
+            const quizContainer = document.getElementById('quiz-container');
+            const submitBtn = document.getElementById('submit-btn');
+            const retryBtn = document.getElementById('retry-btn');
+            const resultsContainer = document.getElementById('results-container');
+            const scoreText = document.getElementById('score-text');
+
+            function buildQuiz() {
+                quizData.forEach((item, index) => {
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'bg-white p-6 rounded-xl shadow-lg question-card';
+                    questionDiv.setAttribute('data-question-index', index);
+
+                    const questionTitle = document.createElement('p');
+                    questionTitle.className = 'text-lg font-semibold mb-5';
+                    questionTitle.textContent = `Câu ${index + 1}: ${item.question}`;
+                    questionDiv.appendChild(questionTitle);
+
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'space-y-3';
+                    
+                    item.options.forEach((option, optionIndex) => {
+                        const optionContainer = document.createElement('div');
+                        optionContainer.className = 'quiz-option';
+
+                        const radio = document.createElement('input');
+                        radio.type = 'radio';
+                        radio.id = `q${index}_o${optionIndex}`;
+                        radio.name = `question${index}`;
+                        radio.value = optionIndex;
+                        
+                        const label = document.createElement('label');
+                        label.htmlFor = `q${index}_o${optionIndex}`;
+                        label.textContent = option;
+                        
+                        optionContainer.appendChild(radio);
+                        optionContainer.appendChild(label);
+                        optionsDiv.appendChild(optionContainer);
+                    });
+
+                    questionDiv.appendChild(optionsDiv);
+                    quizContainer.appendChild(questionDiv);
+                });
+            }
+
+            function showResults() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                let score = 0;
+                const questionCards = document.querySelectorAll('.question-card');
+
+                questionCards.forEach((card, index) => {
+                    const questionData = quizData[index];
+                    const selectedOption = card.querySelector(`input[name="question${index}"]:checked`);
+                    const options = card.querySelectorAll('.quiz-option');
+                    
+                    options.forEach((opt, optIndex) => {
+                        // Disable all radio buttons
+                        opt.querySelector('input').disabled = true;
+
+                        // Highlight the correct answer
+                        if (optIndex === questionData.answer) {
+                            opt.classList.add('correct');
+                        }
+
+                        // Check user's answer
+                        if (selectedOption && parseInt(selectedOption.value) === optIndex) {
+                             opt.classList.add('user-answer');
+                            if (optIndex === questionData.answer) {
+                                score++;
+                            } else {
+                                opt.classList.add('incorrect');
+                            }
+                        }
+                    });
+
+                    // Add explanation
+                    if (questionData.explanation) {
+                        const explanationDiv = document.createElement('div');
+                        explanationDiv.className = 'mt-4 p-3 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg text-left text-sm';
+                        explanationDiv.innerHTML = `<strong class="font-semibold">Giải thích:</strong> ${questionData.explanation}`;
+                        card.appendChild(explanationDiv);
+                    }
+                });
+
+                scoreText.textContent = `Bạn đã trả lời đúng ${score} trên ${quizData.length} câu`;
+                resultsContainer.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                retryBtn.classList.remove('hidden');
+            }
+            
+            function retryQuiz() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                resultsContainer.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                retryBtn.classList.add('hidden');
+
+                const questionCards = document.querySelectorAll('.question-card');
+                questionCards.forEach(card => {
+                    // Remove explanation
+                    const explanationDiv = card.querySelector('.bg-blue-50');
+                    if (explanationDiv) {
+                        card.removeChild(explanationDiv);
+                    }
+
+                    const options = card.querySelectorAll('.quiz-option');
+                    options.forEach(opt => {
+                        opt.classList.remove('correct', 'incorrect', 'user-answer');
+                        const radio = opt.querySelector('input');
+                        radio.disabled = false;
+                        radio.checked = false;
+                    });
+                });
+            }
+
+            submitBtn.addEventListener('click', showResults);
+            retryBtn.addEventListener('click', retryQuiz);
+            
+            buildQuiz();
+        });
+    </script>
+</body>
+
+</html>
+
